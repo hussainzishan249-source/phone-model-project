@@ -1,0 +1,132 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Device Information</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #101827, #263b59);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            width: 100%;
+            max-width: 420px;
+            padding: 35px 25px;
+            border-radius: 18px;
+            text-align: center;
+            box-shadow: 0 10px 35px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            color: #172b4d;
+            margin-bottom: 15px;
+        }
+
+        p {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 14px 35px;
+            border-radius: 9px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        button:hover {
+            background: #1746b0;
+        }
+
+        #result {
+            margin-top: 20px;
+            color: #166534;
+            overflow-wrap: anywhere;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Device Information</h1>
+
+        <p>
+            This website can collect basic browser and
+            device information after you choose to share it.
+            No information is submitted before your consent.
+        </p>
+
+        <button onclick="getDeviceInfo()">
+            Allow & Continue
+        </button>
+
+        <div id="result"></div>
+
+    </div>
+
+    <script>
+        async function getDeviceInfo() {
+
+            const deviceInfo = {
+                browser: navigator.userAgent,
+                language: navigator.language,
+                screenSize: screen.width + " x " + screen.height,
+                platform: navigator.platform
+            };
+
+            document.getElementById("result").innerText =
+                "Submitting information...";
+
+            try {
+                const response = await fetch("/submit", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(deviceInfo)
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error("Submission failed");
+                }
+
+                document.getElementById("result").innerText =
+                    data.message;
+
+            } catch (error) {
+
+                document.getElementById("result").innerText =
+                    "Submission failed. Please try again.";
+            }
+        }
+    </script>
+
+</body>
+</html>
